@@ -3,6 +3,11 @@ import prisma from "../lib/prisma";
 
 const router = Router();
 
+// Mirrors Python's str.title() used in seed.py, so filters can match stored values exactly
+// and use the (make, model) index. mode: "insensitive" compiles to ILIKE, which can't.
+const titleCase = (s: string) =>
+  s.trim().toLowerCase().replace(/(?<!\p{L})\p{Ll}/gu, (c) => c.toUpperCase());
+
 // GET /api/listings
 router.get("/", async (req: Request, res: Response) => {
   try {
@@ -24,8 +29,8 @@ router.get("/", async (req: Request, res: Response) => {
 
     const where: Record<string, unknown> = {};
 
-    if (make) where.make = { equals: make as string, mode: "insensitive" };
-    if (model) where.model = { equals: model as string, mode: "insensitive" };
+    if (make) where.make = titleCase(make as string);
+    if (model) where.model = titleCase(model as string);
     if (minYear || maxYear) {
       where.year = {
         ...(minYear ? { gte: parseInt(minYear as string) } : {}),
@@ -93,8 +98,8 @@ router.get("/:id/comparables", async (req: Request, res: Response) => {
     const comparables = await prisma.listing.findMany({
       where: {
         id: { not: id },
-        make: { equals: listing.make, mode: "insensitive" },
-        model: { equals: listing.model, mode: "insensitive" },
+        make: listing.make,
+        model: listing.model,
         year: { gte: listing.year - 2, lte: listing.year + 2 },
         mileage: {
           gte: listing.mileage - 30000,
@@ -123,8 +128,8 @@ router.get("/:id/score", async (req: Request, res: Response) => {
     const comparables = await prisma.listing.findMany({
       where: {
         id: { not: id },
-        make: { equals: listing.make, mode: "insensitive" },
-        model: { equals: listing.model, mode: "insensitive" },
+        make: listing.make,
+        model: listing.model,
         year: { gte: listing.year - 2, lte: listing.year + 2 },
         mileage: { gte: listing.mileage - 30000, lte: listing.mileage + 30000 },
       },
