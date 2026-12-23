@@ -1,3 +1,28 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  body { @apply bg-white text-ink font-sans text-[17px] leading-normal; }
+  h1, h2 { @apply font-display font-semibold leading-[1.05] text-balance; }
+  h1 { @apply text-4xl sm:text-5xl; }
+  h2 { @apply text-3xl; }
+  :focus-visible { @apply outline outline-[3px] outline-offset-2 outline-ink; }
+}
+
+@layer components {
+  .wrap { @apply max-w-6xl mx-auto px-4 sm:px-6; }
+  .link { @apply underline decoration-1 underline-offset-4 hover:decoration-[3px]; }
+  /* A swipe of windshield marker behind the text. */
+  .marker {
+    @apply px-1.5 -mx-1.5;
+    background: linear-gradient(100deg, transparent 0.15em, theme(colors.marker) 0.35em, theme(colors.marker) calc(100% - 0.35em), transparent calc(100% - 0.15em));
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  /* The price sticker: heavy outline, a ruled line per item. */
+  .sticker { @apply border-2 border-ink; }
+  .sticker dl > div { @apply flex justify-between gap-6 border-t border-rule px-4 py-2; }
+  .sticker dt { @apply text-soft shrink-0; }
+  .sticker dd { @apply text-right tabular-nums min-w-0 break-words; }
+}
