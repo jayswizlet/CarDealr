@@ -4,7 +4,7 @@ target car, and how complete are the fields a price model needs?
 
 Usage:  python3 python/autodev_check.py [--pages 2] [--zip 94103] [--distance 100]
 
-Reads AUTODEV_API_KEY from the environment or backend/.env. Costs at most
+Reads AUTODEV_API_KEY from the environment or python/.env. Costs at most
 2 searches x (pages + 1) calls per car name (the free plan has 1,000 a month).
 Listings are saved to python/data/, which is gitignored: Auto.dev's terms don't
 allow passing the raw data on.

@@ -5,7 +5,7 @@ Usage:  python/.venv/bin/python python/daily_job.py                 Bay Area, pl
         python/.venv/bin/python python/daily_job.py --local-only    Bay Area only
         python/.venv/bin/python python/daily_job.py --from-file F   load a saved nationwide pull (no API calls)
 
-Writes to JOB_DATABASE_URL (environment or backend/.env), or the local Docker database if
+Writes to JOB_DATABASE_URL (environment or python/.env), or the local Docker database if
 that isn't set. Safe to rerun: a second run on the same day updates rows, never duplicates them.
 """
 

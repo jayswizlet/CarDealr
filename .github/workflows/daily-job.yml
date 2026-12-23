@@ -20,8 +20,8 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: python/requirements-job.txt
-      - run: pip install -r python/requirements-job.txt
+          cache-dependency-path: python/requirements.txt
+      - run: pip install -r python/requirements.txt
       - run: python python/daily_job.py
         env:
           AUTODEV_API_KEY: ${{ secrets.AUTODEV_API_KEY }}
