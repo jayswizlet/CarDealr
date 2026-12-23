@@ -43,12 +43,17 @@ TARGETS = {
 }
 
 
-def api_key() -> str:
-    key = os.getenv("AUTODEV_API_KEY")
+def setting(name: str) -> str | None:
+    """Read a setting from the environment, or from backend/.env."""
     env = ROOT / "backend" / ".env"
-    if not key and env.exists():
-        m = re.search(r"^AUTODEV_API_KEY[ \t]*=[ \t]*[\"']?([^\"'\s]+)", env.read_text(), re.M)
-        key = m.group(1) if m else None
+    if not os.getenv(name) and env.exists():
+        m = re.search(rf"^{name}[ \t]*=[ \t]*[\"']?([^\"'\s]+)", env.read_text(), re.M)
+        return m.group(1) if m else None
+    return os.getenv(name)
+
+
+def api_key() -> str:
+    key = setting("AUTODEV_API_KEY")
     if not key:
         raise SystemExit("AUTODEV_API_KEY not found in the environment or backend/.env")
     return key
@@ -57,17 +62,17 @@ def api_key() -> str:
 class Client:
     """Rate-limited and safe to share between threads."""
 
-    def __init__(self, key: str, per_second: float = 4):
+    def __init__(self, key: str, per_second: float = 4, max_calls: int = MAX_CALLS):
         # python.org builds on macOS ship without root certificates configured.
         system = "/etc/ssl/cert.pem"
         self.ctx = ssl.create_default_context(cafile=system if os.path.exists(system) else None)
-        self.key, self.gap = key, 1 / per_second
+        self.key, self.gap, self.max_calls = key, 1 / per_second, max_calls
         self.calls, self.next_slot, self.lock = 0, 0.0, threading.Lock()
 
     def _wait_turn(self):
         with self.lock:
-            if self.calls >= MAX_CALLS:
-                raise RuntimeError(f"Stopped at the {MAX_CALLS}-call safety limit")
+            if self.calls >= self.max_calls:
+                raise RuntimeError(f"Stopped at the {self.max_calls}-call safety limit")
             self.calls += 1
             now = time.monotonic()
             slot = max(now, self.next_slot)

@@ -59,6 +59,20 @@ def clean_trim(car: str, trim: str | None, msrp: float | None, url: str | None =
     return trim or "Base"
 
 
+COLORS = {"black": "Black", "white": "White", "gray": "Gray", "grey": "Gray", "silver": "Silver", "blue": "Blue",
+          "red": "Red", "green": "Green", "yellow": "Yellow", "orange": "Orange", "brown": "Brown", "purple": "Purple",
+          # Paint names that don't say their color
+          "halo": "White", "raven": "Black", "pavement": "Gray", "steel": "Silver", "track bred": "Red",
+          "neptune": "Blue", "yuzu": "Yellow", "solar shift": "Orange"}
+COLOR_NAMES = re.compile(r"\b(" + "|".join(COLORS) + r")\b", re.I)
+
+
+def basic_color(name: str | None) -> str:
+    """The first color a paint name mentions: 'Sonic Gray Pearl' is Gray."""
+    found = COLOR_NAMES.search(name or "")
+    return COLORS[found.group().lower()] if found else "Other"
+
+
 def to_row(car: str, x: dict) -> dict:
     v, r, h = x["vehicle"], x["retailListing"], x.get("history") or {}
     miles, accidents, usage = r.get("miles"), h.get("accidents"), h.get("usageType")
@@ -70,35 +84,47 @@ def to_row(car: str, x: dict) -> dict:
         "year": v["year"],
         "trim": f"{trim} {drive}".strip(),
         "transmission": v.get("transmission") or "Unknown",
+        "color": basic_color(v.get("exteriorColor")),
+        "exterior_color": v.get("exteriorColor") or None,
+        "interior_color": v.get("interiorColor") or None,
         "price": r.get("price"),
         "miles": miles,
         "msrp": v.get("baseMsrp"),
         # Missing history is its own category: unknown is not the same as clean.
         "accidents": {True: "yes", False: "no"}.get(accidents, "unknown"),
-        "owners": h.get("ownerCount") or 1,
+        "owners": h.get("ownerCount"),
         "cpo": bool(r.get("cpo")),
         "fleet": usage in ("Corporate Fleet", "Rental Use", "Commercial Use"),
         "dealer": r.get("dealer"),
-        "branded_dealer": bool(BRANDED_TITLE_DEALERS.search(r.get("dealer") or "")),
-        "dealer_key": r.get("dealerId") or r.get("dealer") or x["vin"],
+        "dealer_id": r.get("dealerId"),
         "city": r.get("city"),
         "state": r.get("state"),
         "zip": r.get("zip"),
         "location": x.get("location"),
         "url": r.get("vdp"),
+        "image_url": r.get("primaryImage"),
         "listed": x.get("createdAt"),
     }
 
 
-def load(path: Path) -> pd.DataFrame:
-    raw = json.loads(path.read_text())
-    df = pd.DataFrame([to_row(car, x) for car, items in raw.items() for x in items])
+def prepare(rows: list[dict]) -> pd.DataFrame:
+    """Turn to_row() dicts, or the same columns from the database, into model input."""
+    df = pd.DataFrame(rows)
+    df["owners"] = pd.to_numeric(df.owners).fillna(1).clip(lower=1)
+    df["miles"] = pd.to_numeric(df.miles)
+    df["dealer_key"] = df.dealer_id.fillna(df.dealer).fillna(df.vin)
+    df["branded_dealer"] = df.dealer.fillna("").map(lambda d: bool(BRANDED_TITLE_DEALERS.search(d)))
     df = df.dropna(subset=["price", "miles"])
     # Placeholder prices such as $225. Real cars this new don't lose 65% of list price.
     df = df[df.price >= 0.35 * df.msrp].copy()
     df["miles_10k"] = df.miles / 10_000
     df["sqrt_miles"] = np.sqrt(df.miles_10k)  # the first miles cost the most
     return df.reset_index(drop=True)
+
+
+def load(path: Path) -> pd.DataFrame:
+    raw = json.loads(path.read_text())
+    return prepare([to_row(car, x) for car, items in raw.items() for x in items])
 
 
 def is_test(dealer_key: str) -> bool:

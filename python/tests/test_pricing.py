@@ -15,7 +15,7 @@ def listing(i=0, price=30_000, miles=10_000, year=2023, trim="Premium", msrp=32_
         "vin": f"VIN{i:014d}", "createdAt": "2026-12-01", "location": [-122.4, 37.8],
         "vehicle": {"year": year, "trim": trim, "transmission": "Manual", "baseMsrp": msrp, "drivetrain": "RWD"},
         "retailListing": {"price": price, "miles": miles, "dealer": dealer or f"Dealer {i % 40}",
-                          "dealerId": dealer or f"d{i % 40}", "zip": "94103", "vdp": "https://example.com/car"},
+                          "dealerId": dealer or f"d{i % 40}", "zip": "94103", "city": "San Francisco", "state": "CA", "vdp": "https://example.com/car"},
         "history": history or None,
     }
 
@@ -48,6 +48,15 @@ def test_clean_trim(car, trim, msrp, url, expected):
     assert pm.clean_trim(car, trim, msrp, url) == expected
 
 
+@pytest.mark.parametrize("name, expected", [
+    ("Boost Blue Pearl", "Blue"), ("Brands Hatch Grey", "Gray"), ("Black/Red", "Black"), ("Track bRED", "Red"),
+    ("Halo [extra_cost_color]", "White"), ("2025 Toyota Gr86 Premium", "Other"), ("Special Order Color", "Other"),
+    ("Colored", "Other"), ("", "Other"), (None, "Other"),
+])
+def test_basic_color(name, expected):
+    assert pm.basic_color(name) == expected
+
+
 def test_missing_history_is_unknown_not_clean():
     assert pm.to_row("Toyota GR86", listing())["accidents"] == "unknown"
     assert pm.to_row("Toyota GR86", listing(accidents=False))["accidents"] == "no"
@@ -55,8 +64,9 @@ def test_missing_history_is_unknown_not_clean():
 
 
 def test_branded_title_dealers_are_flagged():
-    assert pm.to_row("Toyota GR86", listing(dealer="AutoSavvy Las Vegas"))["branded_dealer"]
-    assert not pm.to_row("Toyota GR86", listing(dealer="Savvy Auto Sales of Columbus"))["branded_dealer"]
+    rows = [pm.to_row("Toyota GR86", listing(i, dealer=d))
+            for i, d in enumerate(["AutoSavvy Las Vegas", "Savvy Auto Sales of Columbus"])]
+    assert pm.prepare(rows).branded_dealer.tolist() == [True, False]
 
 
 def test_load_drops_placeholder_prices_and_missing_miles(tmp_path):
