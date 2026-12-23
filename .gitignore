@@ -1,3 +1,4 @@
+.DS_Store
 node_modules
 node_modules/
 .venv/
@@ -7,3 +8,4 @@ dist/
 __pycache__/
 backend/.env
 backend/.env.*
+python/data/

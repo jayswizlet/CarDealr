@@ -1,0 +1,29 @@
+name: Daily job
+
+on:
+  schedule:
+    - cron: "17 13 * * *" # 13:17 UTC: 5:17am in California, 6:17am in summer
+  workflow_dispatch: # adds a "Run workflow" button
+
+permissions:
+  contents: read
+
+concurrency: daily-job # a second run waits for the first
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: python/requirements-job.txt
+      - run: pip install -r python/requirements-job.txt
+      - run: python python/daily_job.py
+        env:
+          AUTODEV_API_KEY: ${{ secrets.AUTODEV_API_KEY }}
+          JOB_DATABASE_URL: ${{ secrets.JOB_DATABASE_URL }}
+          REQUIRE_JOB_DATABASE_URL: "1"
