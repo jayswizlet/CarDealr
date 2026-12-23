@@ -3,7 +3,7 @@ Auto.dev listings client, and a full pull of used listings for the target cars.
 
 Usage:  python3 python/autodev.py          (about 115 of the free plan's 1,000 monthly calls)
 
-Reads AUTODEV_API_KEY from the environment or backend/.env. Each run saves a dated
+Reads AUTODEV_API_KEY from the environment or python/.env. Each run saves a dated
 snapshot to python/data/, which is gitignored: Auto.dev's terms don't allow passing
 the raw data on, and require deleting it when the subscription ends.
 """
@@ -44,8 +44,8 @@ TARGETS = {
 
 
 def setting(name: str) -> str | None:
-    """Read a setting from the environment, or from backend/.env."""
-    env = ROOT / "backend" / ".env"
+    """Read a setting from the environment, or from python/.env."""
+    env = ROOT / "python" / ".env"
     if not os.getenv(name) and env.exists():
         m = re.search(rf"^{name}[ \t]*=[ \t]*[\"']?([^\"'\s]+)", env.read_text(), re.M)
         return m.group(1) if m else None
@@ -55,7 +55,7 @@ def setting(name: str) -> str | None:
 def api_key() -> str:
     key = setting("AUTODEV_API_KEY")
     if not key:
-        raise SystemExit("AUTODEV_API_KEY not found in the environment or backend/.env")
+        raise SystemExit("AUTODEV_API_KEY not found in the environment or python/.env")
     return key
 
 

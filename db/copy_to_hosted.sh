@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # One-time setup: create the tables in the hosted database and copy the local Docker data into it.
-# Reads JOB_DATABASE_URL from the environment or backend/.env. Includes this month's API call count.
+# Reads JOB_DATABASE_URL from the environment or python/.env. Includes this month's API call count.
 # All or nothing, and refuses to touch a database that already has listings.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-if [[ -z "${JOB_DATABASE_URL:-}" && -f backend/.env ]]; then
-  JOB_DATABASE_URL=$(sed -nE "s/^JOB_DATABASE_URL[[:space:]]*=[[:space:]]*[\"']?([^\"'[:space:]]+).*/\1/p" backend/.env | tail -1)
+if [[ -z "${JOB_DATABASE_URL:-}" && -f python/.env ]]; then
+  JOB_DATABASE_URL=$(sed -nE "s/^JOB_DATABASE_URL[[:space:]]*=[[:space:]]*[\"']?([^\"'[:space:]]+).*/\1/p" python/.env | tail -1)
 fi
 if [[ -z "${JOB_DATABASE_URL:-}" ]]; then echo "JOB_DATABASE_URL is not set" >&2; exit 1; fi
 if [[ "$JOB_DATABASE_URL" == *-pooler.* ]]; then
