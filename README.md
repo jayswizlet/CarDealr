@@ -81,6 +81,20 @@ I compared the model with two simpler methods on 372 listings from dealers it ha
 - It doesn't know a car's options, modifications, condition or title status.
 - It covers dealers only, not private sellers.
 
+## Analyst dashboard
+
+The website is for someone shopping for a car. This dashboard is for me, or anyone else running the project: it answers whether the model is still accurate, whether the daily job is healthy, and what the whole market looks like. It's built with Streamlit and Plotly in [`dashboard/`](dashboard), and for now it runs locally only.
+
+| Market explorer | Deals and price history |
+|---|---|
+| ![Price against mileage for every BMW M3, with Bay Area cars circled](docs/dashboard/market.jpg) | ![Table of Bay Area cars with their gap from fair price](docs/dashboard/deals.jpg) |
+| **Model accuracy** | **Pipeline health** |
+| ![Charts of how far the model's prices are from asking prices](docs/dashboard/accuracy.jpg) | ![API budget and charts of each daily run](docs/dashboard/pipeline.jpg) |
+
+**It can only read.** The dashboard signs in as its own Postgres role, which can read four tables and change nothing. It never calls the listings API. See [`create_dashboard_role.sh`](db/create_dashboard_role.sh).
+
+**It leaves the test set alone.** The accuracy charts use only the development cars, each priced by a model that never saw its dealer. The final test results are shown as fixed numbers, because checking the test set every day would make it useless as a test.
+
 ## Design decisions
 
 **The API budget is reserved before any call is made.** The free plan allows 1,000 calls a month. Checking the total and then adding to it would let two overlapping runs both see room and overspend. Instead, one conditional `UPDATE` checks and reserves in a single step, and unused calls are handed back afterwards. See [`budget.py`](python/budget.py).
@@ -162,6 +176,7 @@ erDiagram
 |---|---|
 | Website | Next.js 15, React 19, TypeScript, Tailwind CSS |
 | Daily job and pricing | Python 3.12, pandas, scikit-learn |
+| Dashboard | Streamlit, Plotly |
 | Database | Postgres |
 | Hosting | Vercel, Neon, GitHub Actions |
 
@@ -193,7 +208,15 @@ npm ci
 npm run dev
 ```
 
-**Run the tests** from the repo root. The database tests use the local Postgres and skip if it isn't running.
+**4. Start the dashboard** at [localhost:8501](http://localhost:8501). The second command creates the read-only role and saves its connection string to `.streamlit/secrets.toml`, which git ignores. You only need the first two once.
+
+```bash
+python/.venv/bin/pip install -r dashboard/requirements.txt
+ADMIN_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/cardealr ./db/create_dashboard_role.sh
+python/.venv/bin/streamlit run dashboard/app.py
+```
+
+**Run the tests** from the repo root. The database tests use the local Postgres and skip if it isn't running. The dashboard's page tests need step 4's install.
 
 ```bash
 python/.venv/bin/python -m pytest python/tests
@@ -207,11 +230,13 @@ frontend/              Website
 python/daily_job.py    Pulls, saves and prices listings
 python/price_model.py  Pricing model and its accuracy test
 python/find_deals.py   Decides which cars count as deals
-python/tests/          Tests for the job and pricing
+python/tests/          Tests for the job, pricing and dashboard
+dashboard/data.py      Dashboard queries and calculations
+dashboard/views/       One file per dashboard page
 db/schema.sql          Database tables
 .github/workflows/     Daily schedule
 ```
 
 ## Data
 
-Listings and photos come from [Auto.dev](https://auto.dev). Their terms don't allow passing on the raw data, so none of it is in this repo. Check price and condition with the dealer before relying on anything here.
+Listings and photos come from [Auto.dev](https://auto.dev). Their terms don't allow passing on the raw data, so it isn't in this repo, apart from a few rows in the screenshots. Check price and condition with the dealer before relying on anything here.

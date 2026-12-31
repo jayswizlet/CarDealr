@@ -1,10 +1,7 @@
 """Runs against a throwaway schema in the local Docker database; skipped if it isn't running."""
 
-import os
-import uuid
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
-from pathlib import Path
 
 import pytest
 
@@ -15,37 +12,6 @@ from budget import reserve_calls
 from test_pricing import listing
 
 DAY = date(2026, 12, 21)
-SCHEMA = Path(__file__).resolve().parents[2] / "db" / "schema.sql"
-
-
-@pytest.fixture
-def connect():
-    url, name, conns = os.getenv("TEST_DATABASE_URL", job.LOCAL_DB), f"test_{uuid.uuid4().hex}", []
-
-    def new():
-        c = psycopg2.connect(url, cursor_factory=job.RealDictCursor, connect_timeout=3,
-                             options=f"-c search_path={name}")
-        conns.append(c)
-        return c
-    try:
-        c = new()
-    except psycopg2.OperationalError:
-        pytest.skip("local database isn't running")
-    with c, c.cursor() as cur:
-        cur.execute(f"CREATE SCHEMA {name}")
-        cur.execute(SCHEMA.read_text())
-    yield new
-    for x in conns[1:]:
-        x.close()
-    c.rollback()
-    with c, c.cursor() as cur:
-        cur.execute(f"DROP SCHEMA {name} CASCADE")
-    c.close()
-
-
-@pytest.fixture
-def conn(connect):
-    return connect()
 
 
 def one(conn, sql):
