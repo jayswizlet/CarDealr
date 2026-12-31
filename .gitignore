@@ -7,3 +7,4 @@ venv/
 .next/
 __pycache__/
 python/data/
+.streamlit/secrets.toml

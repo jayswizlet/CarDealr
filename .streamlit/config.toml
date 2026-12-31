@@ -1,0 +1,16 @@
+[theme]
+base = "light"
+primaryColor = "#111214"
+textColor = "#111214"
+borderColor = "#d5d8dc"
+baseRadius = "none"
+# The same typeface as the site
+font = "Barlow:https://fonts.googleapis.com/css2?family=Barlow:wght@400;600"
+headingFont = "Barlow Condensed:https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600"
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+showErrorDetails = "none"
