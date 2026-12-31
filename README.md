@@ -1,6 +1,6 @@
 # CarDealr
 
-**Live site: [car-dealr.vercel.app](https://car-dealr.vercel.app)**
+**Live site: [car-dealr.vercel.app](https://car-dealr.vercel.app)** · **Analyst dashboard: [cardealr.streamlit.app](https://cardealr.streamlit.app)**
 
 CarDealr finds underpriced used cars in the Bay Area. Every morning it collects dealer listings for three cars, estimates what each one should cost from similar cars across the country, and shows the ones priced well below that.
 
@@ -83,7 +83,9 @@ I compared the model with two simpler methods on 372 listings from dealers it ha
 
 ## Analyst dashboard
 
-The website is for someone shopping for a car. This dashboard is for me, or anyone else running the project: it answers whether the model is still accurate, whether the daily job is healthy, and what the whole market looks like. It's built with Streamlit and Plotly in [`dashboard/`](dashboard), and for now it runs locally only.
+The website is for someone shopping for a car. This dashboard is for me, or anyone else running the project: it answers whether the model is still accurate, whether the daily job is healthy, and what the whole market looks like. It's built with Streamlit and Plotly in [`dashboard/`](dashboard).
+
+**Try it: [cardealr.streamlit.app](https://cardealr.streamlit.app).** It goes to sleep when nobody has used it for a while, so the first visit may need a click to wake it.
 
 | Market explorer | Deals and price history |
 |---|---|
@@ -178,7 +180,7 @@ erDiagram
 | Daily job and pricing | Python 3.12, pandas, scikit-learn |
 | Dashboard | Streamlit, Plotly |
 | Database | Postgres |
-| Hosting | Vercel, Neon, GitHub Actions |
+| Hosting | Vercel, Neon, GitHub Actions, Streamlit Community Cloud |
 
 ## Run it locally
 
